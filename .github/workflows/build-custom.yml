@@ -1,0 +1,46 @@
+name: Build Tasmota ESP32-C3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Tasmota
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install compiler
+        run: |
+          pip install pioarduino
+
+      - name: Prepare configuration
+        run: |
+          cp platformio_override_sample.ini platformio_override.ini
+
+      - name: Build Safeboot
+        run: |
+          platformio run -e tasmota32c3-safeboot
+          mkdir -p firmware/firmware
+          find build_output -name "*.bin" -exec cp {} firmware/firmware/ \;
+
+      - name: Build Tasmota ESP32-C3
+        run: |
+          platformio run -e tasmota32c3
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: Tasmota-ESP32C3-SML-OLED
+          path: build_output/firmware/
+          if-no-files-found: error
+          retention-days: 30
