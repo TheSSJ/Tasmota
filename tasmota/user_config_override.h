@@ -4,6 +4,9 @@
 // Custom features only for the main firmware
 #ifndef FIRMWARE_SAFEBOOT
 
+// ecotracker driver
+#define USE_ECOTRACKER
+
 // EasyMeter Q3A - SML
 #undef USE_RULES
 #define USE_SCRIPT
